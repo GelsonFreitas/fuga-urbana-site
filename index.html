@@ -502,6 +502,65 @@ function waLink(destino){
   }
   return "https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg);
 }
+/* ---------- contador de acessos (privado, sem dados pessoais) ----------
+   Apenas números agregados para o painel da Fuga Urbana: total de visitas,
+   visitas por dia, páginas vistas e cliques no WhatsApp. Sem cookies,
+   sem identificação do visitante e sem contador visível no site.
+   Só conta no site publicado, para pré-visualizações e testes não
+   entrarem nas estatísticas. Falhas da API nunca bloqueiam a navegação. */
+var CONTADOR_BASE="https://abacus.jasoncameron.dev/hit/fuga-urbana-sp-2026/";
+var CONTADOR_ATIVO=/(^|\.)fuga-urbana\.onrender\.com$/.test(window.location.hostname);
+function contar(chave){
+  if(!CONTADOR_ATIVO||!chave)return;
+  try{
+    fetch(CONTADOR_BASE+encodeURIComponent(chave),
+      {method:"GET",mode:"cors",cache:"no-store",keepalive:true})
+      .catch(function(){});
+  }catch(e){/* contador nunca bloqueia o site */}
+}
+function chaveDia(){
+  try{
+    return "dia-"+new Intl.DateTimeFormat("en-CA",
+      {timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"})
+      .format(new Date());
+  }catch(e){
+    var d=new Date(),m=String(d.getMonth()+1),dia=String(d.getDate());
+    return "dia-"+d.getFullYear()+"-"+(m.length<2?"0"+m:m)+"-"+(dia.length<2?"0"+dia:dia);
+  }
+}
+var ultimaPaginaContada=null;
+function contarPagina(idPagina,chaveRota){
+  if(idPagina===ultimaPaginaContada)return;
+  ultimaPaginaContada=idPagina;
+  contar("visitas");
+  contar(chaveDia());
+  if(chaveRota)contar(chaveRota);
+}
+document.addEventListener("click",function(e){
+  var a=e.target.closest?e.target.closest("a[href]"):null;
+  if(!a||a.href.indexOf("https://wa.me/")!==0)return;
+  contar("clique-whatsapp");
+  var destino=null,texto="";
+  try{
+    var q=a.href.split("?text=")[1];
+    if(q)texto=decodeURIComponent(q);
+  }catch(err){}
+  if(/transfer\/translado/i.test(texto)){
+    destino="transfer";
+  }else{
+    for(var i=0;i<DESTINOS.length;i++){
+      if(texto.indexOf("Destino: "+DESTINOS[i].name)>-1){
+        destino=DESTINOS[i].slug;break;
+      }
+    }
+  }
+  if(!destino){
+    var partes=(window.location.hash||"").replace(/^#\//,"").split("/").filter(Boolean);
+    if(partes[0]==="destino"&&porSlug(partes[1]))destino=partes[1];
+    else if(partes[0]==="transfer")destino="transfer";
+  }
+  if(destino)contar("clique-whatsapp-"+destino);
+});
 function resumo(d){
   var texto=d.paras.length?d.paras[0].replace(/<[^>]+>/g,""):"";
   texto=texto.replace(/\s+/g," ").trim();
@@ -876,6 +935,8 @@ function vistaSimples(titulo, corpo){
     '<h1>'+titulo+'</h1>'+corpo+'</div></section>';
 }
 var PRIVACIDADE='<p>Este site apresenta os destinos e serviços da Fuga Urbana SP e não possui cadastro: nenhum dado pessoal é coletado ou guardado diretamente por esta página. O montador de pedido de transfer apenas prepara a mensagem que você envia pelo WhatsApp.</p>'+
+  '<h2>Contagem de acessos</h2>'+
+  '<p>Para sabermos quais destinos despertam mais interesse, registramos apenas números agregados e anônimos: total de visitas, visitas por dia, páginas mais vistas e cliques nos botões de WhatsApp. Não usamos cookies de publicidade, não identificamos visitantes e nenhum dado pessoal é enviado nessa contagem.</p>'+
   '<h2>Contato pelo WhatsApp e Instagram</h2>'+
   '<p>Ao clicar nos botões de orçamento, você é direcionado ao WhatsApp oficial da Fuga Urbana SP, onde a conversa acontece na plataforma do WhatsApp. O mesmo vale para o perfil no Instagram. O tratamento dos dados nessas plataformas segue as políticas de privacidade de cada serviço.</p>'+
   '<h2>Uso das informações da conversa</h2>'+
@@ -950,6 +1011,7 @@ function marcarMenu(rota){
 function render(){
   var hash=window.location.hash||"#/";
   var ancora=null, rota="inicio", titulo="Fuga Urbana SP — Passeios personalizados saindo de São Paulo";
+  var idPagina="inicio", chaveRota="rota-inicio";
   if(hash.indexOf("#/")!==0 && hash.length>1){ancora=hash.slice(1);hash="#/";}
   var partes=hash.replace(/^#\//,"").split("/").filter(Boolean);
   var html="";
@@ -957,26 +1019,32 @@ function render(){
     html=vistaInicio(); rota="inicio";
   }else if(CATEGORIAS[partes[0]]){
     html=vistaCategoria(partes[0]); rota=partes[0];
+    idPagina=partes[0]; chaveRota="rota-"+partes[0];
     titulo=CATEGORIAS[partes[0]].nome+" — Fuga Urbana SP";
   }else if(partes[0]==="destino" && porSlug(partes[1])){
     var d=porSlug(partes[1]);
     html=vistaDestino(d); rota=d.cats[0];
     titulo=d.name+" ("+d.where+") — Fuga Urbana SP";
     app.innerHTML=html; document.title=titulo; marcarMenu(rota);
+    contarPagina("destino-"+d.slug,"rota-destino-"+d.slug);
     ligarGaleria(d); window.scrollTo(0,0); fecharMenu(); return;
   }else if(partes[0]==="transfer"){
     html=vistaTransfer(); rota="transfer";
+    idPagina="transfer"; chaveRota="rota-transfer";
     titulo="Transfer / Translado — Fuga Urbana SP";
   }else if(partes[0]==="privacidade"){
     html=vistaSimples("Política de privacidade",PRIVACIDADE); rota="";
+    idPagina="privacidade"; chaveRota=null;
     titulo="Política de privacidade — Fuga Urbana SP";
   }else if(partes[0]==="termos"){
     html=vistaSimples("Termos de serviço",TERMOS); rota="";
+    idPagina="termos"; chaveRota=null;
     titulo="Termos de serviço — Fuga Urbana SP";
   }else{
     html=vistaInicio(); rota="inicio";
   }
   app.innerHTML=html; document.title=titulo; marcarMenu(rota); fecharMenu();
+  contarPagina(idPagina,chaveRota);
   ligarFormularioTransfer();
   if(document.querySelector(".transfer-gal"))ligarGaleria({photos:TRANSFER_FOTOS});
   var antes=document.getElementById("cafe-antes"), depois=document.getElementById("cafe-depois"),
