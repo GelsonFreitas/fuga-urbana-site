@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fuga-urbana.onrender.com/sitemap.xml
