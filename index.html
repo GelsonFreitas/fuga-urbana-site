@@ -475,6 +475,45 @@ footer{background:var(--floresta);color:#fff;padding:64px 0 calc(40px + max(env(
   color:rgba(255,255,255,.78);font-size:.9rem}
 .direitos a{color:rgba(255,255,255,.9)}
 
+/* comentários (moderação prévia) */
+.comentarios{background:var(--branco);border-top:1px solid var(--linha)}
+.comentarios-local{margin-top:70px}
+.comentarios-local>h2{font-size:clamp(1.7rem,3.4vw,2.3rem);font-weight:600;color:var(--floresta);margin:0 0 10px;line-height:1.18}
+.comentarios-local>.comentarios-intro{margin:0 0 30px;color:var(--muted);font-size:1.05rem;max-width:44rem}
+.comentarios-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:36px;align-items:start}
+@media (max-width:900px){.comentarios-grid{grid-template-columns:1fr;gap:28px}}
+.comentarios-conta{margin:0 0 16px;font-weight:700;color:var(--floresta);font-size:.95rem}
+.comentarios-lista{display:grid;gap:16px}
+.comentario{background:var(--creme);border:1px solid var(--linha);border-radius:var(--raio);padding:22px 24px}
+.comentarios .comentario{background:var(--creme)}
+.comentario-topo{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.comentario-avatar{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:var(--verde);color:#fff;
+  display:grid;place-items:center;font-family:"Playfair Display",serif;font-size:1.25rem;font-weight:600}
+.comentario-autor{min-width:0}
+.comentario-nome{display:block;font-weight:700;color:var(--floresta);line-height:1.3;overflow-wrap:anywhere}
+.comentario-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:3px;color:var(--muted);font-size:.86rem}
+.comentario-rotulo{background:#FDF0DF;color:#8A4A00;border-radius:999px;padding:2px 11px;font-weight:700;font-size:.78rem;line-height:1.6}
+.comentario-texto{margin:0;color:var(--cinza);white-space:pre-wrap;overflow-wrap:anywhere}
+.comentarios-vazio,.comentarios-estado{background:var(--creme);border:1.5px dashed var(--linha);border-radius:var(--raio);
+  padding:30px 26px;margin:0;color:var(--muted);font-size:1.02rem;text-align:center}
+.comentario-form-card{position:sticky;top:96px;background:var(--creme);border:1px solid var(--linha);
+  border-radius:24px;padding:clamp(24px,3.5vw,34px)}
+.comentarios .comentario-form-card{background:var(--creme)}
+@media (max-width:900px){.comentario-form-card{position:static}}
+.comentario-form-card h3{margin:0 0 8px;font-size:1.4rem;font-weight:600;color:var(--floresta)}
+.comentario-form-card>p{margin:0 0 22px;color:var(--muted);font-size:.96rem}
+.comentario-form .campo textarea{min-height:118px}
+.comentario-consentimento{display:flex;gap:12px;align-items:flex-start;margin:4px 0 20px;cursor:pointer;
+  font-size:.95rem;color:var(--cinza)}
+.comentario-consentimento input{flex:0 0 auto;width:22px;height:22px;margin:2px 0 0;accent-color:var(--verde);cursor:pointer}
+.comentario-form .btn{width:100%}
+.comentario-form .btn[disabled]{opacity:.65;cursor:wait;transform:none}
+.comentario-status{margin:16px 0 0;border-radius:12px;padding:13px 16px;font-size:.94rem;font-weight:600}
+.comentario-status[hidden]{display:none}
+.comentario-status.sucesso{background:rgba(57,112,75,.12);color:var(--floresta);border:1px solid rgba(57,112,75,.4)}
+.comentario-status.erro{background:#FDF0DF;color:#6B3A08;border:1px solid #F3D9B8}
+.comentario-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
 /* whatsapp flutuante */
 .float-wa{position:fixed;right:18px;z-index:70;width:60px;height:60px;border-radius:50%;background:#1FAA55;color:#fff;
   display:grid;place-items:center;box-shadow:0 12px 30px rgba(0,0,0,.3);text-decoration:none;
@@ -806,6 +845,11 @@ function vistaTransfer(){
       '</form>'+
     '</aside></div>'+
     galeriaTransferHtml()+
+    secaoComentariosLocalHtml("fuga-transfer","comentarios-transfer",
+      "Comentários sobre o transfer/translado",
+      "Relatos de quem já usou o transfer privativo da Fuga Urbana SP — aeroporto, hotel, evento ou destino no interior.",
+      "Ainda não há comentários publicados sobre o transfer. Seja o primeiro a contar como foi o seu deslocamento.",
+      "Conte como foi o seu transfer com a Fuga…")+
     '</div></section>';
 }
 function ligarFormularioTransfer(){
@@ -839,6 +883,220 @@ function ligarFormularioTransfer(){
   });
   form.addEventListener("submit",function(e){e.preventDefault();});
   atualizar();
+}
+
+/* ---------- comentários com moderação prévia ----------
+   Mesmo padrão dos comentários da ITB Learning: o comentário nasce
+   pendente e só aparece no site depois de aprovado. Origens:
+   fuga-geral (home), fuga-transfer e fuga-{slug} em cada destino.
+   A lista geral (?site=fuga) junta geral, transfer e destinos;
+   cada página local pede só a sua origem (?origem=fuga-{slug}).
+   Todo o texto vindo da API é inserido com textContent (sem HTML
+   nem links). Falhas da API nunca bloqueiam a navegação. */
+var COMENTARIOS_API="https://quiz-itb-servidor.onrender.com/api/comentarios";
+function formularioComentarioHtml(prefixo,placeholder){
+  return '<div class="comentario-form-card"><h3>Deixe o seu comentário</h3>'+
+    '<p>Conte como foi a sua experiência. Os comentários passam por moderação e são publicados após aprovação.</p>'+
+    '<form class="comentario-form" novalidate>'+
+      '<div class="campo"><label for="'+prefixo+'-nome">Nome</label>'+
+      '<input id="'+prefixo+'-nome" name="nome" type="text" autocomplete="name" maxlength="80" required placeholder="O seu nome"></div>'+
+      '<div class="campo"><label for="'+prefixo+'-comentario">Comentário</label>'+
+      '<textarea id="'+prefixo+'-comentario" name="comentario" maxlength="1000" required placeholder="'+esc(placeholder)+'"></textarea></div>'+
+      '<div class="comentario-hp" aria-hidden="true"><label>Website'+
+      '<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>'+
+      '<label class="comentario-consentimento" for="'+prefixo+'-consentimento">'+
+      '<input id="'+prefixo+'-consentimento" name="consentimento" type="checkbox" required>'+
+      '<span>Autorizo a publicação do meu nome e do meu comentário neste site.</span></label>'+
+      '<button class="btn btn-verde" type="submit">Enviar comentário</button>'+
+      '<p class="comentario-status" role="status" aria-live="polite" hidden></p>'+
+    '</form></div>';
+}
+function blocoComentariosHtml(prefixo,placeholder){
+  return '<div class="comentarios-grid">'+
+    '<div><div class="comentarios-lista" data-comentarios-lista aria-live="polite">'+
+    '<p class="comentarios-estado">A carregar comentários…</p></div></div>'+
+    formularioComentarioHtml(prefixo,placeholder)+
+  '</div>';
+}
+function secaoComentariosGeralHtml(){
+  return '<section class="comentarios" id="comentarios" data-comentarios data-modo="geral" data-origem="fuga-geral" '+
+    'data-vazio="Ainda não há comentários publicados. Seja o primeiro a contar como foi a sua fuga.">'+
+    '<div class="wrap">'+
+    '<div class="sec-head"><h2>Comentários de quem já fez uma fuga</h2>'+
+    '<p>Relatos de quem já viajou com a Fuga Urbana SP — passeios, destinos e transfer/translado. Conte também como foi a sua experiência.</p></div>'+
+    blocoComentariosHtml("comentarios-geral","Conte como foi a sua fuga com a gente…")+
+    '</div></section>';
+}
+function secaoComentariosLocalHtml(origem,prefixo,titulo,intro,vazio,placeholder){
+  return '<div class="comentarios-local" data-comentarios data-modo="local" data-origem="'+esc(origem)+'" '+
+    'data-vazio="'+esc(vazio)+'">'+
+    '<h2>'+esc(titulo)+'</h2><p class="comentarios-intro">'+esc(intro)+'</p>'+
+    blocoComentariosHtml(prefixo,placeholder)+
+  '</div>';
+}
+function fmtDataComentario(valor){
+  if(!valor)return "";
+  var texto=String(valor);
+  var m=texto.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(m)return m[3]+"/"+m[2]+"/"+m[1];
+  var d=new Date(texto);
+  if(isNaN(d.getTime()))return "";
+  return doisDigitos(d.getDate())+"/"+doisDigitos(d.getMonth()+1)+"/"+d.getFullYear();
+}
+function cartaoComentario(c,mostrarRotulo){
+  var nome=String(c.nome||c.autor||"").trim();
+  var texto=String(c.comentario||c.texto||c.mensagem||"").trim();
+  var rotulo=String(c.origemRotulo||c.rotulo||"").trim();
+  var data=fmtDataComentario(c.data||c.criadoEm||c.createdAt||c.publicadoEm);
+  var artigo=document.createElement("article");
+  artigo.className="comentario";
+  var topo=document.createElement("div");
+  topo.className="comentario-topo";
+  var avatar=document.createElement("span");
+  avatar.className="comentario-avatar";
+  avatar.setAttribute("aria-hidden","true");
+  avatar.textContent=(nome.charAt(0)||"F").toUpperCase();
+  var autor=document.createElement("span");
+  autor.className="comentario-autor";
+  var nomeEl=document.createElement("span");
+  nomeEl.className="comentario-nome";
+  nomeEl.textContent=nome||"Visitante";
+  autor.appendChild(nomeEl);
+  if((mostrarRotulo&&rotulo)||data){
+    var meta=document.createElement("span");
+    meta.className="comentario-meta";
+    if(mostrarRotulo&&rotulo){
+      var rotuloEl=document.createElement("span");
+      rotuloEl.className="comentario-rotulo";
+      rotuloEl.textContent=rotulo;
+      meta.appendChild(rotuloEl);
+    }
+    if(data){
+      var dataEl=document.createElement("span");
+      dataEl.textContent=data;
+      meta.appendChild(dataEl);
+    }
+    autor.appendChild(meta);
+  }
+  topo.appendChild(avatar);
+  topo.appendChild(autor);
+  var textoEl=document.createElement("p");
+  textoEl.className="comentario-texto";
+  textoEl.textContent=texto;
+  artigo.appendChild(topo);
+  artigo.appendChild(textoEl);
+  return artigo;
+}
+function mostrarEstadoComentarios(lista,texto){
+  lista.textContent="";
+  var p=document.createElement("p");
+  p.className="comentarios-vazio";
+  p.textContent=texto;
+  lista.appendChild(p);
+}
+function carregarComentarios(secao){
+  var lista=secao.querySelector("[data-comentarios-lista]");
+  if(!lista)return;
+  var modo=secao.dataset.modo, origem=secao.dataset.origem;
+  var url=modo==="geral"
+    ? COMENTARIOS_API+"?site=fuga"
+    : COMENTARIOS_API+"?origem="+encodeURIComponent(origem);
+  fetch(url,{method:"GET",cache:"no-store"})
+    .then(function(r){
+      if(!r.ok)throw new Error("comentarios");
+      return r.json();
+    })
+    .then(function(dados){
+      if(!document.contains(lista))return;
+      var comentarios=Array.isArray(dados)?dados
+        :(dados&&(dados.comentarios||dados.data))||[];
+      comentarios=comentarios.filter(function(c){
+        return c&&String(c.comentario||c.texto||c.mensagem||"").trim();
+      });
+      if(!comentarios.length){
+        mostrarEstadoComentarios(lista,secao.dataset.vazio||"Ainda não há comentários publicados.");
+        return;
+      }
+      lista.textContent="";
+      var conta=document.createElement("p");
+      conta.className="comentarios-conta";
+      conta.textContent=comentarios.length+(comentarios.length===1?" comentário publicado":" comentários publicados");
+      lista.appendChild(conta);
+      comentarios.forEach(function(c){
+        lista.appendChild(cartaoComentario(c,modo==="geral"));
+      });
+    })
+    .catch(function(){
+      if(!document.contains(lista))return;
+      mostrarEstadoComentarios(lista,"Não foi possível carregar os comentários agora. Pode deixar o seu comentário ao lado.");
+    });
+}
+function ligarComentarios(){
+  document.querySelectorAll("[data-comentarios]").forEach(function(secao){
+    carregarComentarios(secao);
+    var form=secao.querySelector(".comentario-form");
+    if(!form)return;
+    var iniciadoEm=Date.now();
+    var status=form.querySelector(".comentario-status");
+    var botao=form.querySelector('button[type="submit"]');
+    function mostrarStatus(texto,classe){
+      status.textContent=texto;
+      status.className="comentario-status "+classe;
+      status.hidden=false;
+    }
+    form.addEventListener("submit",function(e){
+      e.preventDefault();
+      var nome=form.elements.nome.value.trim();
+      var comentario=form.elements.comentario.value.trim();
+      if(!nome){
+        mostrarStatus("Informe o seu nome para enviar o comentário.","erro");
+        form.elements.nome.focus();
+        return;
+      }
+      if(!comentario){
+        mostrarStatus("Escreva o seu comentário antes de enviar.","erro");
+        form.elements.comentario.focus();
+        return;
+      }
+      if(!form.elements.consentimento.checked){
+        mostrarStatus("Confirme a autorização de publicação para enviar o comentário.","erro");
+        form.elements.consentimento.focus();
+        return;
+      }
+      botao.disabled=true;
+      botao.textContent="A enviar…";
+      status.hidden=true;
+      fetch(COMENTARIOS_API,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          nome:nome,
+          comentario:comentario,
+          origem:secao.dataset.origem,
+          consentimento:true,
+          website:form.elements.website.value,
+          iniciadoEm:iniciadoEm
+        })
+      }).then(function(r){
+        return r.json().catch(function(){return {};}).then(function(dados){
+          if(!r.ok){
+            throw new Error((dados&&(dados.erro||dados.mensagem||dados.message))||"");
+          }
+          return dados;
+        });
+      }).then(function(){
+        form.reset();
+        iniciadoEm=Date.now();
+        mostrarStatus("Obrigado! O seu comentário foi recebido e será publicado após aprovação.","sucesso");
+      }).catch(function(err){
+        mostrarStatus(err&&err.message?err.message
+          :"Não foi possível enviar agora. Tente novamente em instantes.","erro");
+      }).then(function(){
+        botao.disabled=false;
+        botao.textContent="Enviar comentário";
+      });
+    });
+  });
 }
 
 function vistaInicio(){
@@ -995,6 +1253,8 @@ function vistaInicio(){
   '<section class="como" id="como-funciona"><div class="wrap">'+
     '<div class="sec-head"><h2>Como funciona</h2><p>Simples do começo ao fim: conhecer, escolher e solicitar o orçamento pelo WhatsApp.</p></div>'+
     '<ol class="passos">'+passosHtml+'</ol></div></section>'+
+
+  secaoComentariosGeralHtml()+
 
   '<section class="chamada"><div class="wrap">'+
     '<h2>Pronto para a sua próxima fuga?</h2>'+
@@ -1251,6 +1511,11 @@ function vistaDestino(d){
       '<p class="nota">Valores, datas e o que está incluído são combinados no orçamento. Ingressos, alimentação e hospedagem não estão incluídos no transporte salvo confirmação expressa.</p>'+
       '<a class="btn btn-laranja" target="_blank" rel="noopener" href="'+waLink(d.name+" — "+d.where)+'">'+ICONES.wa+' Solicitar orçamento</a>'+
     '</aside></div>'+
+    secaoComentariosLocalHtml("fuga-"+d.slug,"comentarios-"+d.slug,
+      "Comentários sobre este destino",
+      "O que dizem sobre "+d.name+" e sobre o serviço da Fuga Urbana SP neste passeio.",
+      "Ainda não há comentários publicados sobre este destino. Seja o primeiro a contar como foi a sua experiência.",
+      "Conte como foi a visita a este destino e o serviço da Fuga…")+
     '<div class="relacionados"><h2>Outros destinos para a sua fuga</h2>'+
     '<div class="dest-grid">'+relacionados.map(cartaoDestino).join("")+'</div></div>'+
     '</div></section>';
@@ -1261,7 +1526,9 @@ function vistaSimples(titulo, corpo){
     '<a class="voltar" href="#/">'+ICONES.voltar+' Voltar ao início</a>'+
     '<h1>'+titulo+'</h1>'+corpo+'</div></section>';
 }
-var PRIVACIDADE='<p>Este site apresenta os destinos e serviços da Fuga Urbana SP e não possui cadastro: nenhum dado pessoal é coletado ou guardado diretamente por esta página. O montador de pedido de transfer apenas prepara a mensagem que você envia pelo WhatsApp.</p>'+
+var PRIVACIDADE='<p>Este site apresenta os destinos e serviços da Fuga Urbana SP e não possui cadastro. O montador de pedido de transfer apenas prepara a mensagem que você envia pelo WhatsApp. Se você deixar um comentário, o nome e o texto enviados são guardados para moderação e, após aprovação, publicados nesta página.</p>'+
+  '<h2>Comentários</h2>'+
+  '<p>Ao enviar um comentário, você autoriza a publicação do seu nome e do texto neste site. Os comentários passam por moderação prévia: só são publicados após aprovação, junto com o nome informado, a data e o destino ou serviço comentado. Não inclua no comentário dados pessoais como telefone, endereço ou documentos. Para pedir a remoção de um comentário publicado, fale connosco pelo WhatsApp oficial.</p>'+
   '<h2>Contagem de acessos</h2>'+
   '<p>Para sabermos quais destinos despertam mais interesse, registramos apenas números agregados e anônimos: total de visitas, visitas por dia, páginas mais vistas e cliques nos botões de WhatsApp. Não usamos cookies de publicidade, não identificamos visitantes e nenhum dado pessoal é enviado nessa contagem.</p>'+
   '<h2>Contato pelo WhatsApp e Instagram</h2>'+
@@ -1354,7 +1621,7 @@ function render(){
     titulo=d.name+" ("+d.where+") — Fuga Urbana SP";
     app.innerHTML=html; document.title=titulo; marcarMenu(rota);
     contarPagina("destino-"+d.slug,"rota-destino-"+d.slug);
-    ligarGaleria(d); window.scrollTo(0,0); fecharMenu(); return;
+    ligarGaleria(d); ligarComentarios(); window.scrollTo(0,0); fecharMenu(); return;
   }else if(partes[0]==="transfer"){
     html=vistaTransfer(); rota="transfer";
     idPagina="transfer"; chaveRota="rota-transfer";
@@ -1378,6 +1645,7 @@ function render(){
   contarPagina(idPagina,chaveRota);
   ligarFormularioTransfer();
   ligarAgenda();
+  ligarComentarios();
   if(document.querySelector(".transfer-gal"))ligarGaleria({photos:TRANSFER_FOTOS});
   var antes=document.getElementById("cafe-antes"), depois=document.getElementById("cafe-depois"),
       carrossel=document.getElementById("carrossel-cafe");
