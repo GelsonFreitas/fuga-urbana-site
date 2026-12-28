@@ -193,15 +193,43 @@ section{padding:84px 0}
 .paisagem .moldura img{position:absolute;left:0;top:-11%;width:100%;height:122%;object-fit:cover;will-change:transform}
 .paisagem::after{content:"";position:absolute;inset:0;
   background:linear-gradient(180deg,rgba(20,36,28,.14) 42%,rgba(20,36,28,.86) 100%)}
-.paisagem .numero{position:absolute;top:14px;left:14px;z-index:1;background:rgba(20,36,28,.66);color:#FFC98A;
-  border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 11px;font-size:.78rem;font-weight:800;
-  letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.paisagem .numero{position:absolute;top:14px;left:14px;z-index:2;background:rgba(20,36,28,.66);color:#FFC98A;
+  border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:800;
+  letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.paisagem .numero.podio-1{background:#F2B705;color:#3A2A00;border-color:#FFE08A}
+.paisagem .numero.podio-2{background:#E9ECEA;color:#33413A;border-color:#FFFFFF}
+.paisagem .numero.podio-3{background:#A85E28;color:#FFFFFF;border-color:#E8B183}
+.paisagem.award-lider{box-shadow:0 0 0 3px var(--laranja),0 18px 40px rgba(0,0,0,.35)}
+.paisagem-link{position:absolute;inset:0;display:block;color:#fff;text-decoration:none}
+.paisagem-link:focus-visible{outline-offset:-3px}
+.awards-titulo{display:flex;align-items:center;gap:16px}
+.awards-trofeu{flex:0 0 auto;width:54px;height:54px;border-radius:50%;background:var(--laranja);color:#2A1602;display:grid;place-items:center}
+.awards-trofeu svg{width:27px;height:27px}
+.award-like{position:absolute;top:14px;right:14px;z-index:2;display:inline-flex;align-items:center;gap:7px;
+  min-height:44px;padding:9px 15px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);
+  background:rgba(20,36,28,.68);color:#fff;font-family:"Montserrat",sans-serif;font-weight:700;font-size:.95rem;
+  cursor:pointer;backdrop-filter:blur(4px);transition:background .15s ease,transform .15s ease,color .15s ease}
+.award-like svg{width:19px;height:19px;flex:0 0 auto;transition:transform .15s ease}
+.award-like:hover:not(:disabled){background:rgba(20,36,28,.9);transform:translateY(-1px)}
+.award-like:hover:not(:disabled) svg{transform:scale(1.14)}
+.award-like.votado{background:var(--laranja);border-color:#FFC98A;color:#2A1602;cursor:default}
+.award-like.votado svg{fill:currentColor}
+.award-like:disabled{opacity:1}
+.award-conta{font-variant-numeric:tabular-nums}
+.awards-status{margin:22px 0 0;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);
+  border-radius:14px;padding:14px 18px;color:#FFE3BC;font-weight:600}
+.awards-status[hidden]{display:none}
 .paisagem-legenda{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;align-items:flex-end;
   justify-content:space-between;gap:12px;padding:20px;color:#fff}
 .paisagem-legenda h3{margin:0 0 4px;font-size:1.22rem;font-weight:600;line-height:1.2;text-wrap:balance}
 .paisagem.grande .paisagem-legenda h3{font-size:clamp(1.5rem,2.6vw,2rem)}
 .paisagem-legenda p{margin:0;font-size:.8rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
   color:rgba(255,255,255,.88)}
+.paisagem-texto{min-width:0}
+.paisagem-legenda .paisagem-desc{margin-top:3px;font-size:.92rem;font-weight:500;letter-spacing:normal;
+  text-transform:none;line-height:1.45;color:rgba(255,255,255,.93);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.paisagem.grande .paisagem-desc{font-size:1.03rem;-webkit-line-clamp:3}
 .paisagem .seta{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--laranja);color:#2A1602;
   display:grid;place-items:center;transition:transform .15s ease}
 .paisagem .seta svg{width:19px;height:19px}
@@ -216,7 +244,13 @@ section{padding:84px 0}
   .paisagem.grande .paisagem-legenda h3{font-size:1.35rem}
   .paisagem-legenda p{font-size:.66rem}
   .paisagem .seta{width:34px;height:34px}
-  .paisagem .numero{top:10px;left:10px;padding:3px 9px;font-size:.7rem}
+  .paisagem .numero{top:10px;left:10px;padding:3px 9px;font-size:.72rem}
+  .award-like{top:10px;right:10px;min-height:40px;padding:7px 12px;font-size:.88rem}
+  .award-like svg{width:17px;height:17px}
+  .paisagem-legenda .paisagem-desc{font-size:.78rem;line-height:1.35}
+  .paisagem.grande .paisagem-desc{font-size:.9rem}
+  .awards-trofeu{width:44px;height:44px}
+  .awards-trofeu svg{width:22px;height:22px}
 }
 
 /* transfer / translado */
@@ -652,6 +686,8 @@ var ICONES = {
   predio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h3a1 1 0 0 1 1 1v11"/><path d="M2 21h20"/><path d="M8 7h2M8 11h2M8 15h2M12 7h.01M12 11h.01M12 15h.01"/></svg>',
   ingresso:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>',
   mala:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2M9 12v3M15 12v3"/></svg>',
+  coracao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8z"/></svg>',
+  trofeu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 4.9M17 6h2.5a2.5 2.5 0 0 1-2.6 4.9"/></svg>',
   wa:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.83 9.83 0 0 0 12.04 2m0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23m4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28"/></svg>'
 };
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -726,6 +762,156 @@ document.addEventListener("click",function(e){
   }
   if(destino)contar("clique-whatsapp-"+destino);
 });
+/* ---------- Fuga Awards: likes sem login ----------
+   Contagem pública por foto no Abacus (namespace fuga-urbana-sp-2026,
+   chave awards-{slug}): leitura em /get/ (404 = 0 votos) e voto em
+   /hit/. Um voto por foto por aparelho, guardado no localStorage;
+   o botão fica marcado e desativado, sem tirar o voto. Ao carregar,
+   os cartões são ordenados por votos (mais votadas no topo) e a
+   posição do ranking é mostrada em cada foto. Falhas da API nunca
+   quebram a página. */
+var AWARDS_NS="fuga-urbana-sp-2026";
+function awardsVotosLocais(){
+  try{
+    var v=JSON.parse(window.localStorage.getItem("fuga-awards-votos")||"[]");
+    return Array.isArray(v)?v:[];
+  }catch(e){return [];}
+}
+function awardsJaVotou(slug){return awardsVotosLocais().indexOf(slug)>-1;}
+function awardsGuardarVoto(slug,guardar){
+  try{
+    var v=awardsVotosLocais(), i=v.indexOf(slug);
+    if(guardar&&i<0)v.push(slug);
+    if(!guardar&&i>-1)v.splice(i,1);
+    window.localStorage.setItem("fuga-awards-votos",JSON.stringify(v));
+  }catch(e){/* sem localStorage, o voto vale só nesta visita */}
+}
+function awardsValor(dados){
+  if(typeof dados==="number"&&isFinite(dados))return dados;
+  if(dados&&typeof dados.value==="number"&&isFinite(dados.value))return dados.value;
+  if(dados&&dados.value!==undefined){
+    var n=parseInt(dados.value,10);
+    if(isFinite(n))return n;
+  }
+  return null;
+}
+function ligarFugaAwards(){
+  var grade=document.getElementById("fuga-awards-grade");
+  if(!grade)return;
+  var status=document.getElementById("fuga-awards-status");
+  var cartoes=[].slice.call(grade.querySelectorAll("[data-award-slug]"));
+  function mostrarStatus(msg){
+    if(!status)return;
+    status.textContent=msg;
+    status.hidden=!msg;
+  }
+  function aplicarOrdem(animar){
+    var antes={};
+    var podeAnimar=animar&&!reduzMovimento.matches&&typeof grade.animate==="function";
+    if(podeAnimar){
+      cartoes.forEach(function(c){antes[c.dataset.awardSlug]=c.getBoundingClientRect();});
+    }
+    var ordenados=cartoes.slice().sort(function(a,b){
+      var va=Number(a.dataset.awardVotos)||0, vb=Number(b.dataset.awardVotos)||0;
+      if(vb!==va)return vb-va;
+      return (Number(a.dataset.awardOrdem)||0)-(Number(b.dataset.awardOrdem)||0);
+    });
+    var padrao=["grande","larga","","","larga","alta","","","",""];
+    ordenados.forEach(function(c,i){
+      grade.appendChild(c);
+      c.classList.remove("grande","larga","alta");
+      if(padrao[i])c.classList.add(padrao[i]);
+      c.classList.toggle("award-lider",i===0);
+      var pos=c.querySelector("[data-award-posicao]");
+      if(pos){
+        pos.textContent=(i+1)+"º";
+        pos.classList.remove("podio-1","podio-2","podio-3");
+        if(i<3)pos.classList.add("podio-"+(i+1));
+      }
+    });
+    if(podeAnimar){
+      ordenados.forEach(function(c){
+        var a=antes[c.dataset.awardSlug];
+        if(!a||typeof c.animate!=="function")return;
+        var d=c.getBoundingClientRect();
+        var dx=a.left-d.left, dy=a.top-d.top;
+        if(dx||dy){
+          c.animate(
+            [{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"translate(0,0)"}],
+            {duration:520,easing:"cubic-bezier(.22,.8,.28,1)"});
+        }
+      });
+    }
+    pedirElevador();
+  }
+  cartoes.forEach(function(c){
+    var slug=c.dataset.awardSlug;
+    var nome=c.dataset.awardNome||slug;
+    var botao=c.querySelector("[data-award-like]");
+    var conta=c.querySelector("[data-award-conta]");
+    if(!botao)return;
+    botao.addEventListener("click",function(){
+      if(botao.disabled||awardsJaVotou(slug))return;
+      botao.disabled=true;
+      botao.classList.add("votado");
+      botao.setAttribute("aria-pressed","true");
+      botao.setAttribute("aria-label","Você já deu like em "+nome);
+      awardsGuardarVoto(slug,true);
+      var otimista=(Number(c.dataset.awardVotos)||0)+1;
+      c.dataset.awardVotos=String(otimista);
+      if(conta)conta.textContent=otimista;
+      mostrarStatus("");
+      fetch("https://abacus.jasoncameron.dev/hit/"+AWARDS_NS+"/awards-"+encodeURIComponent(slug),
+        {method:"GET",mode:"cors",cache:"no-store"})
+        .then(function(r){
+          if(!r.ok)throw new Error("hit");
+          return r.json();
+        })
+        .then(function(dados){
+          var v=awardsValor(dados);
+          if(v!==null&&v>=(Number(c.dataset.awardVotos)||0)){
+            c.dataset.awardVotos=String(v);
+            if(conta)conta.textContent=v;
+          }
+          mostrarStatus("Like registrado. Obrigado por votar nas paisagens da Fuga!");
+          aplicarOrdem(true);
+        })
+        .catch(function(){
+          awardsGuardarVoto(slug,false);
+          botao.disabled=false;
+          botao.classList.remove("votado");
+          botao.setAttribute("aria-pressed","false");
+          botao.setAttribute("aria-label","Dar like em "+nome);
+          var atual=Math.max(0,(Number(c.dataset.awardVotos)||1)-1);
+          c.dataset.awardVotos=String(atual);
+          if(conta)conta.textContent=atual;
+          mostrarStatus("Não foi possível registrar o seu like agora. Toque no coração para tentar novamente.");
+        });
+    });
+  });
+  Promise.all(cartoes.map(function(c){
+    var slug=c.dataset.awardSlug;
+    return fetch("https://abacus.jasoncameron.dev/get/"+AWARDS_NS+"/awards-"+encodeURIComponent(slug),
+      {method:"GET",mode:"cors",cache:"no-store"})
+      .then(function(r){
+        if(r.status===404)return 0;
+        if(!r.ok)throw new Error("get");
+        return r.json().then(awardsValor);
+      })
+      .then(function(v){
+        if(v===null||v===undefined)return;
+        /* max protege um voto feito enquanto a leitura decorria */
+        var final=Math.max(v,Number(c.dataset.awardVotos)||0);
+        c.dataset.awardVotos=String(final);
+        var conta=c.querySelector("[data-award-conta]");
+        if(conta)conta.textContent=final;
+      })
+      .catch(function(){/* falha da API: mantém a ordem e os zeros */});
+  })).then(function(){
+    if(!document.body.contains(grade))return;
+    aplicarOrdem(true);
+  });
+}
 function resumo(d){
   var texto=d.paras.length?d.paras[0].replace(/<[^>]+>/g,""):"";
   texto=texto.replace(/\s+/g," ").trim();
@@ -1139,28 +1325,49 @@ function vistaInicio(){
 
   var destaqueHtml=ORDEM_DESTAQUE.map(function(s){return cartaoDestino(porSlug(s));}).join("");
 
+  /* Fuga Awards: as 10 paisagens mais fotografadas. A ordem inicial é
+     esta; ao carregar, ligarFugaAwards() reordena pelos votos e o
+     tamanho de cada cartão segue a posição no ranking (1º em grande). */
   var topPaisagens=[
-    ["restaurante-das-aguas","assets/e12a8bbfe53b.jpg","grande","Restaurante das Águas · Igaratá – SP"],
-    ["campos-do-jordao","assets/b7f01202c485.jpg","larga","Campos do Jordão – SP"],
-    ["sao-sebastiao","assets/249ac46a6530.jpg","","São Sebastião – Litoral Norte"],
-    ["cachoeira-da-pedreira","assets/6715137b9023.jpg","","Cachoeira da Pedreira · Lavrinhas – SP"],
-    ["recanto-das-cachoeiras","assets/6e48998fd537.jpg","larga","Recanto das Cachoeiras · Brotas – SP"],
-    ["holambra","assets/12e1f045229c.jpg","alta","Holambra – SP"],
-    ["aparecida","assets/bb3aed6538b7.jpg","","Aparecida do Norte – SP"],
-    ["sao-roque","assets/6d59955205dd.jpg","","São Roque – Roteiro do Vinho"],
-    ["frutta-e-crema","assets/c9ebe1144e9d.jpg","","Frutta & Crema · Serra da Cantareira – SP"],
-    ["fazenda-areia-que-canta","assets/d265f6e61ea1.jpg","","Fazenda Areia que Canta · Brotas – SP"]
+    ["restaurante-das-aguas","assets/e12a8bbfe53b.jpg","Restaurante das Águas · Igaratá – SP",
+     "Píer sobre a represa de Igaratá ao amanhecer, com neblina sobre a água."],
+    ["campos-do-jordao","assets/b7f01202c485.jpg","Campos do Jordão – SP",
+     "Vista panorâmica do topo da cidade, entre araucárias e montanhas."],
+    ["sao-sebastiao","assets/249ac46a6530.jpg","São Sebastião – Litoral Norte",
+     "Praia de Camburi, com areia clara, mata verde e a ilha ao fundo."],
+    ["cachoeira-da-pedreira","assets/6715137b9023.jpg","Cachoeira da Pedreira · Lavrinhas – SP",
+     "Queda entre pedras desaguando no Poço Esmeralda, de água cristalina."],
+    ["recanto-das-cachoeiras","assets/6e48998fd537.jpg","Recanto das Cachoeiras · Brotas – SP",
+     "Piscina de borda infinita debruçada sobre o vale de Brotas."],
+    ["holambra","assets/12e1f045229c.jpg","Holambra – SP",
+     "Girassol em destaque no campo de flores da Cidade das Flores."],
+    ["aparecida","assets/bb3aed6538b7.jpg","Aparecida do Norte – SP",
+     "O Santuário Nacional e a Passarela da Fé sob o céu azul."],
+    ["sao-roque","assets/6d59955205dd.jpg","São Roque – Roteiro do Vinho",
+     "Cachos de uvas verdes no parreiral do Roteiro do Vinho."],
+    ["frutta-e-crema","assets/c9ebe1144e9d.jpg","Frutta & Crema · Serra da Cantareira – SP",
+     "Vista panorâmica das serras verdes da Cantareira."],
+    ["fazenda-areia-que-canta","assets/d265f6e61ea1.jpg","Fazenda Areia que Canta · Brotas – SP",
+     "Caiaques coloridos no lago de águas cristalinas da fazenda."]
   ];
+  var padraoPaisagens=["grande","larga","","","larga","alta","","","",""];
   var paisagensHtml=topPaisagens.map(function(item,i){
     var d=porSlug(item[0]);
     var foto=d.photos.filter(function(ph){return ph.src===item[1];})[0]||d.photos[0];
-    var numero=(i+1<10?"0":"")+(i+1);
-    return '<a class="paisagem'+(item[2]?" "+item[2]:"")+'" href="#/destino/'+d.slug+'" '+
-      'aria-label="Conhecer destino: '+esc(item[3])+' — '+esc(foto.cap)+'">'+
+    var votou=awardsJaVotou(item[0]);
+    return '<article class="paisagem'+(padraoPaisagens[i]?" "+padraoPaisagens[i]:"")+(i===0?" award-lider":"")+'" '+
+      'data-award-slug="'+esc(item[0])+'" data-award-ordem="'+i+'" data-award-votos="0" data-award-nome="'+esc(item[2])+'">'+
+      '<a class="paisagem-link" href="#/destino/'+d.slug+'" '+
+      'aria-label="Conhecer destino: '+esc(item[2])+' — '+esc(item[3])+'">'+
       '<span class="moldura"><img class="elevador" src="'+esc(foto.src)+'" alt="'+esc(foto.alt)+'" loading="lazy"></span>'+
-      '<span class="numero" aria-hidden="true">'+numero+'</span>'+
-      '<span class="paisagem-legenda"><span><h3>'+esc(foto.cap)+'</h3><p>'+esc(item[3])+'</p></span>'+
-      '<span class="seta" aria-hidden="true">'+ICONES.seta+'</span></span></a>';
+      '<span class="paisagem-legenda"><span class="paisagem-texto"><h3>'+esc(item[2])+'</h3>'+
+      '<p class="paisagem-desc">'+esc(item[3])+'</p></span>'+
+      '<span class="seta" aria-hidden="true">'+ICONES.seta+'</span></span></a>'+
+      '<span class="numero'+(i<3?" podio-"+(i+1):"")+'" data-award-posicao aria-hidden="true">'+(i+1)+'º</span>'+
+      '<button type="button" class="award-like'+(votou?" votado":"")+'" data-award-like '+
+      'aria-pressed="'+(votou?"true":"false")+'"'+(votou?" disabled":"")+' '+
+      'aria-label="'+(votou?"Você já deu like em ":"Dar like em ")+esc(item[2])+'">'+
+      ICONES.coracao+'<span class="award-conta" data-award-conta>0</span></button></article>';
   }).join("");
 
   var passos=[
@@ -1221,10 +1428,14 @@ function vistaInicio(){
     '<p>Do café colonial perto de São Paulo às cachoeiras, praias e cidades encantadoras do interior: passeios privativos para casais e famílias.</p></div>'+
     '<div class="dest-grid">'+destaqueHtml+'</div></div></section>'+
 
-  '<section class="top-paisagens" id="top-paisagens"><div class="wrap">'+
-    '<div class="sec-head"><h2>Top paisagens</h2>'+
-    '<p>As vistas que fazem a estrada valer a pena: represas ao amanhecer, serras, cachoeiras, praia e campos de flores. Toque em uma foto para conhecer o destino.</p></div>'+
-    '<div class="paisagens-grid">'+paisagensHtml+'</div></div></section>'+
+  '<section class="top-paisagens fuga-awards" id="fuga-awards"><div class="wrap">'+
+    '<div class="sec-head"><h2 class="awards-titulo"><span class="awards-trofeu" aria-hidden="true">'+ICONES.trofeu+'</span>'+
+    '<span>Fuga Awards — As paisagens mais fotografadas pela Fuga</span></h2>'+
+    '<p>Vote nas suas paisagens favoritas. Sem cadastro: é só tocar no coração. '+
+    'As fotos mais votadas sobem para o topo do ranking — e tocar numa foto abre o destino.</p></div>'+
+    '<div class="paisagens-grid" id="fuga-awards-grade">'+paisagensHtml+'</div>'+
+    '<p class="awards-status" id="fuga-awards-status" role="status" aria-live="polite" hidden></p>'+
+    '</div></section>'+
 
   '<section class="transfer" id="transfer"><div class="wrap">'+
     '<div class="sec-head"><h2>Transfer / Translado</h2>'+
@@ -1646,6 +1857,7 @@ function render(){
   ligarFormularioTransfer();
   ligarAgenda();
   ligarComentarios();
+  ligarFugaAwards();
   if(document.querySelector(".transfer-gal"))ligarGaleria({photos:TRANSFER_FOTOS});
   var antes=document.getElementById("cafe-antes"), depois=document.getElementById("cafe-depois"),
       carrossel=document.getElementById("carrossel-cafe");
