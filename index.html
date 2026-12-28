@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"LocalBusiness","name":"Fuga Urbana SP","slogan":"Você escolhe o destino. Nós levamos você.","description":"Transporte privativo, passeios personalizados e transfer/translado saindo de São Paulo, para até 4 passageiros; grupos maiores somente sob consulta.","telephone":"+55 11 95286-9911","areaServed":"São Paulo e interior de São Paulo","address":{"@type":"PostalAddress","addressLocality":"São Paulo","addressRegion":"SP","addressCountry":"BR"},"sameAs":["https://instagram.com/fuga.urbanasp"]}
+{"@context":"https://schema.org","@type":"LocalBusiness","name":"Fuga Urbana SP","slogan":"Você escolhe o destino. Nós levamos você.","description":"Transporte privativo, passeios personalizados e transfer/translado saindo de São Paulo, para até 4 passageiros; grupos maiores somente sob consulta.","telephone":"+55 11 95286-9911","areaServed":"São Paulo e interior de São Paulo","address":{"@type":"PostalAddress","addressLocality":"São Paulo","addressRegion":"SP","addressCountry":"BR"},"sameAs":["https://instagram.com/fuga.urbanasp","https://www.linkedin.com/in/gelson-freitas-0b107417b"]}
 </script>
 <style>
 :root{
@@ -94,10 +94,24 @@ section{padding:84px 0}
 @media (max-width:900px){.quem{grid-template-columns:1fr;gap:34px}}
 .quem h2{font-size:clamp(2rem,4vw,2.9rem);font-weight:600;line-height:1.14;margin:0 0 20px;color:var(--floresta)}
 .quem p{margin:0 0 16px;color:var(--cinza);font-size:1.05rem}
-.quem figure{margin:0;border-radius:var(--raio);overflow:hidden;box-shadow:var(--sombra);position:relative}
-.quem figure img{width:100%;aspect-ratio:4/3.4;object-fit:cover}
-.quem figcaption{position:absolute;left:14px;bottom:14px;background:rgba(250,248,243,.94);color:var(--floresta);
-  border-radius:999px;padding:7px 15px;font-size:.84rem;font-weight:700}
+.fundador{position:relative;display:block;width:min(100%,460px);justify-self:center;border-radius:24px;overflow:hidden;
+  box-shadow:var(--sombra);text-decoration:none;background:var(--floresta);transition:transform .18s ease,box-shadow .18s ease}
+.fundador:hover{transform:translateY(-3px);box-shadow:0 24px 52px rgba(37,70,56,.2)}
+.fundador img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 32%}
+.fundador::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(20,36,28,.88) 100%)}
+.fundador-placa{position:absolute;left:0;right:0;bottom:0;z-index:1;color:#fff;padding:26px 26px 24px}
+.fundador-nome{display:block;font-family:"Playfair Display",Georgia,serif;font-size:clamp(1.9rem,3.4vw,2.4rem);
+  font-weight:600;line-height:1.1}
+.fundador-cargo{display:block;margin-top:6px;font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#FFC98A}
+.fundador-linkedin{display:inline-flex;align-items:center;gap:9px;margin-top:16px;background:rgba(255,255,255,.14);
+  border:1.5px solid rgba(255,255,255,.65);border-radius:999px;padding:8px 16px 8px 9px;font-size:.92rem;font-weight:700}
+.fundador:hover .fundador-linkedin{background:rgba(255,255,255,.26)}
+.fundador-in{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#0A66C2;color:#fff;
+  font-size:.95rem;font-weight:800;letter-spacing:-.02em;line-height:1}
+.fundador-seta{transition:transform .18s ease}
+.fundador:hover .fundador-seta{transform:translate(2px,-2px)}
+@media (max-width:900px){.fundador{width:min(100%,480px)}}
+@media (max-width:560px){.fundador-placa{padding:22px 20px 20px}}
 
 /* diferenciais */
 .diferenciais{background:var(--branco);border-block:1px solid var(--linha)}
@@ -549,7 +563,7 @@ var COMPROMISSOS = [
   {data:"2026-12-17", tipo:"Transfer/Translado", inicio:"12:00"},
   {data:"2026-12-24", tipo:"Transfer/Translado", inicio:"07:00"},
   {data:"2026-12-24", tipo:"Transfer/Translado", inicio:"13:00"},
-  {data:"2026-12-25", tipo:"Transfer/Translado"},
+  {data:"2026-12-25", tipo:"Transfer/Translado", inicio:"17:00", fim:"20:00"},
   {data:"2026-12-27", tipo:"Transfer/Translado", inicio:"18:00"},
   {data:"2027-01-16", tipo:"Transfer/Translado", inicio:"07:15", fim:"09:00"}
 ];
@@ -913,8 +927,13 @@ function vistaInicio(){
     '<p>Acreditamos que conhecer novos lugares deve ser simples, confortável e respeitar o ritmo de cada pessoa.</p>'+
     '<p>Seja para um café da manhã em meio à natureza, um dia de aventura, um almoço especial ou uma viagem de fim de semana, a Fuga Urbana SP ajuda você a chegar ao seu destino e aproveitar cada momento.</p>'+
     '<p class="capacidade-destaque"><strong>Até 4 passageiros</strong> por transporte privativo. <strong>Grupos maiores somente sob consulta.</strong> Também oferecemos <strong>transfer/translado</strong> sob orçamento.</p>'+
-  '</div><figure><img src="assets/f7e113c45a4d.jpg" alt="Água azul da represa de Igaratá com morro verde ao fundo, sob céu claro" loading="lazy">'+
-  '<figcaption>Represa de Igaratá</figcaption></figure></div></div></section>'+
+  '</div><a class="fundador" href="https://www.linkedin.com/in/gelson-freitas-0b107417b" target="_blank" rel="noopener" '+
+    'aria-label="Gelson Freitas, owner e fundador da Fuga Urbana SP — ver o perfil no LinkedIn (abre em nova aba)">'+
+    '<img src="assets/b79bfa098a72.jpg" alt="Gelson Freitas, de chapéu e óculos de sol, num mirante de vidro com uma cachoeira e a mata verde ao fundo" loading="lazy">'+
+    '<span class="fundador-placa"><span class="fundador-nome">Gelson Freitas</span>'+
+    '<span class="fundador-cargo">Owner · Fundador da Fuga Urbana SP</span>'+
+    '<span class="fundador-linkedin"><span class="fundador-in" aria-hidden="true">in</span>Ver no LinkedIn '+
+    '<span class="fundador-seta" aria-hidden="true">↗</span></span></span></a></div></div></section>'+
 
   '<section class="diferenciais" aria-label="Diferenciais da Fuga Urbana SP"><div class="wrap">'+
     '<div class="sec-head"><h2>Por que fugir com a gente</h2>'+
@@ -1011,7 +1030,7 @@ function fmtHorario(c){
 }
 function ehRealizado(c){return c.data<hojeISO();}
 function rotuloHorario(c){
-  if(ehRealizado(c))return c.inicio?fmtHora(c.inicio)+" · serviço realizado":"serviço realizado";
+  if(ehRealizado(c))return c.inicio?fmtHorario(c)+" · serviço realizado":"serviço realizado";
   return fmtHorario(c)+" ocupado";
 }
 function fmtDataLonga(iso){
