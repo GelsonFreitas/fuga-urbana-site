@@ -434,6 +434,29 @@ section{padding:84px 0}
 .passo h3{margin:0 0 8px;font-size:1.22rem;color:var(--floresta)}
 .passo p{margin:0;color:var(--muted);font-size:.96rem}
 
+/* parceiros */
+.parceiros-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media (max-width:980px){.parceiros-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:620px){.parceiros-grid{grid-template-columns:1fr}}
+.parceiro-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--linha);border-radius:var(--raio);
+  padding:30px 28px 24px;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.parceiro-card:hover{transform:translateY(-3px);box-shadow:var(--sombra)}
+.parceiro-logo{display:flex;align-items:center;gap:18px;margin-bottom:26px;min-height:72px}
+.parceiro-logo-tipografico .parceiro-nome{font-family:"Playfair Display",serif;font-size:1.62rem;font-weight:600}
+.parceiro-logo-tipografico .parceiro-sub{margin-top:7px;font-size:.8rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--verde)}
+.parceiro-monograma{flex:0 0 auto;width:72px;height:72px;border-radius:16px;background:var(--floresta);color:#fff;
+  display:grid;place-items:center;font-weight:800;font-size:1.65rem;letter-spacing:.02em;line-height:1;
+  box-shadow:inset 0 -5px 0 var(--laranja)}
+.parceiro-logo-texto{min-width:0}
+.parceiro-nome{display:block;font-weight:800;font-size:1.42rem;line-height:1.15;color:var(--floresta);letter-spacing:-.01em}
+.parceiro-sub{display:block;margin-top:5px;color:var(--muted);font-size:.93rem;font-weight:600;line-height:1.45}
+.parceiro-rodape{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin-top:auto;padding-top:20px;border-top:1px solid var(--linha)}
+.parceiro-cargo{font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--verde)}
+.parceiro-ir{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.94rem;color:#8A4A00;white-space:nowrap}
+.parceiro-ir .seta-externa{transition:transform .15s ease}
+.parceiro-card:hover .seta-externa{transform:translate(2px,-2px)}
+
 /* chamada orçamento */
 .chamada{background:var(--floresta);color:#fff;text-align:center}
 .chamada h2{font-size:clamp(2rem,4.4vw,3.1rem);font-weight:600;line-height:1.15;margin:0 auto 16px;max-width:22ch}
@@ -1402,6 +1425,32 @@ function vistaInicio(){
     return '<li class="passo"><span class="n" aria-hidden="true">'+(i+1)+'</span><h3>'+p[0]+'</h3><p>'+p[1]+'</p></li>';
   }).join("");
 
+  /* Parceiros: só logos, sem fotos. Para acrescentar outro, junte uma
+     entrada a esta lista (monograma, nome, detalhe, cargo, link e texto
+     do link). Monograma vazio = logótipo só tipográfico (nome + detalhe
+     pequeno). Quando a logo oficial de um parceiro chegar, ela troca o
+     monograma/logótipo tipográfico no cartão. */
+  var parceiros=[
+    ["JC","JC Automático","Bosch Car Service · Barra Funda, São Paulo","Parceiro Mecânico",
+     "https://share.google/58u49sG4TdaGaDYwq","Conhecer a oficina"],
+    ["","Restaurante das Águas","Igaratá","Parceiro de Divulgação",
+     "https://share.google/UqQ81u3SoUjWd26en","Conhecer o restaurante"]
+  ];
+  var parceirosHtml=parceiros.map(function(p){
+    var cabeca=p[0]
+      ? '<span class="parceiro-logo"><span class="parceiro-monograma" aria-hidden="true">'+esc(p[0])+'</span>'+
+        '<span class="parceiro-logo-texto"><span class="parceiro-nome">'+esc(p[1])+'</span>'+
+        '<span class="parceiro-sub">'+esc(p[2])+'</span></span></span>'
+      : '<span class="parceiro-logo parceiro-logo-tipografico">'+
+        '<span class="parceiro-logo-texto"><span class="parceiro-nome">'+esc(p[1])+'</span>'+
+        '<span class="parceiro-sub">'+esc(p[2])+'</span></span></span>';
+    return '<a class="parceiro-card" href="'+esc(p[4])+'" target="_blank" rel="noopener" '+
+      'aria-label="'+esc(p[1])+' — '+esc(p[2])+'. '+esc(p[3])+' da Fuga Urbana SP (abre em nova aba)">'+
+      cabeca+
+      '<span class="parceiro-rodape"><span class="parceiro-cargo">'+esc(p[3])+'</span>'+
+      '<span class="parceiro-ir">'+esc(p[5])+' <span class="seta-externa" aria-hidden="true">↗</span></span></span></a>';
+  }).join("");
+
   return ''+
   '<div class="hero">'+
     '<img src="assets/35f60f785bca.jpg" alt="Paisagem verde da Serra da Mantiqueira sob céu azul, em Lavrinhas" fetchpriority="high">'+
@@ -1493,6 +1542,11 @@ function vistaInicio(){
   '<section class="como" id="como-funciona"><div class="wrap">'+
     '<div class="sec-head"><h2>Como funciona</h2><p>Simples do começo ao fim: conhecer, escolher e solicitar o orçamento pelo WhatsApp.</p></div>'+
     '<ol class="passos">'+passosHtml+'</ol></div></section>'+
+
+  '<section class="parceiros" id="parceiros"><div class="wrap">'+
+    '<div class="sec-head"><h2>Parceiros</h2>'+
+    '<p>Empresas e profissionais que caminham com a Fuga Urbana SP e fazem parte de cada fuga.</p></div>'+
+    '<div class="parceiros-grid">'+parceirosHtml+'</div></div></section>'+
 
   secaoComentariosGeralHtml()+
 
