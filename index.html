@@ -764,7 +764,7 @@ document.addEventListener("click",function(e){
 });
 /* ---------- Fuga Awards: likes sem login ----------
    Contagem pública por foto no Abacus (namespace fuga-urbana-sp-2026,
-   chave awards-{slug}): leitura em /get/ (404 = 0 votos) e voto em
+   chave awards-foto-{n}, uma por foto): leitura em /get/ (404 = 0 votos) e voto em
    /hit/. Um voto por foto por aparelho, guardado no localStorage;
    o botão fica marcado e desativado, sem tirar o voto. Ao carregar,
    os cartões são ordenados por votos (mais votadas no topo) e a
@@ -861,7 +861,7 @@ function ligarFugaAwards(){
       c.dataset.awardVotos=String(otimista);
       if(conta)conta.textContent=otimista;
       mostrarStatus("");
-      fetch("https://abacus.jasoncameron.dev/hit/"+AWARDS_NS+"/awards-"+encodeURIComponent(slug),
+      fetch("https://abacus.jasoncameron.dev/hit/"+AWARDS_NS+"/"+encodeURIComponent(slug),
         {method:"GET",mode:"cors",cache:"no-store"})
         .then(function(r){
           if(!r.ok)throw new Error("hit");
@@ -891,7 +891,7 @@ function ligarFugaAwards(){
   });
   Promise.all(cartoes.map(function(c){
     var slug=c.dataset.awardSlug;
-    return fetch("https://abacus.jasoncameron.dev/get/"+AWARDS_NS+"/awards-"+encodeURIComponent(slug),
+    return fetch("https://abacus.jasoncameron.dev/get/"+AWARDS_NS+"/"+encodeURIComponent(slug),
       {method:"GET",mode:"cors",cache:"no-store"})
       .then(function(r){
         if(r.status===404)return 0;
@@ -1325,48 +1325,63 @@ function vistaInicio(){
 
   var destaqueHtml=ORDEM_DESTAQUE.map(function(s){return cartaoDestino(porSlug(s));}).join("");
 
-  /* Fuga Awards: as 10 paisagens mais fotografadas. A ordem inicial é
-     esta; ao carregar, ligarFugaAwards() reordena pelos votos e o
+  /* Fuga Awards: as 10 paisagens mais fotografadas, fotos enviadas
+     pelo Gelson com os locais confirmados por ele (28/12/2026).
+     Cada item: [chave do like, destino ligado ("" = sem link), foto,
+     título, descrição, alt]. As chaves awards-foto-1..10 são novas,
+     para a votação começar do zero com estas fotos. A ordem inicial
+     é esta; ao carregar, ligarFugaAwards() reordena pelos votos e o
      tamanho de cada cartão segue a posição no ranking (1º em grande). */
   var topPaisagens=[
-    ["restaurante-das-aguas","assets/e12a8bbfe53b.jpg","Restaurante das Águas · Igaratá – SP",
-     "Píer sobre a represa de Igaratá ao amanhecer, com neblina sobre a água."],
-    ["campos-do-jordao","assets/b7f01202c485.jpg","Campos do Jordão – SP",
-     "Vista panorâmica do topo da cidade, entre araucárias e montanhas."],
-    ["sao-sebastiao","assets/249ac46a6530.jpg","São Sebastião – Litoral Norte",
-     "Praia de Camburi, com areia clara, mata verde e a ilha ao fundo."],
-    ["cachoeira-da-pedreira","assets/6715137b9023.jpg","Cachoeira da Pedreira · Lavrinhas – SP",
-     "Queda entre pedras desaguando no Poço Esmeralda, de água cristalina."],
-    ["recanto-das-cachoeiras","assets/6e48998fd537.jpg","Recanto das Cachoeiras · Brotas – SP",
-     "Piscina de borda infinita debruçada sobre o vale de Brotas."],
-    ["holambra","assets/12e1f045229c.jpg","Holambra – SP",
-     "Girassol em destaque no campo de flores da Cidade das Flores."],
-    ["aparecida","assets/bb3aed6538b7.jpg","Aparecida do Norte – SP",
-     "O Santuário Nacional e a Passarela da Fé sob o céu azul."],
-    ["sao-roque","assets/6d59955205dd.jpg","São Roque – Roteiro do Vinho",
-     "Cachos de uvas verdes no parreiral do Roteiro do Vinho."],
-    ["frutta-e-crema","assets/c9ebe1144e9d.jpg","Frutta & Crema · Serra da Cantareira – SP",
-     "Vista panorâmica das serras verdes da Cantareira."],
-    ["fazenda-areia-que-canta","assets/d265f6e61ea1.jpg","Fazenda Areia que Canta · Brotas – SP",
-     "Caiaques coloridos no lago de águas cristalinas da fazenda."]
+    ["awards-foto-1","frutta-e-crema","assets/3979ffd827ca.jpg","Serra da Cantareira – SP",
+     "A serra em camadas azuis, perdendo-se no horizonte sob as nuvens.",
+     "Camadas de serras verdes e azuis da Serra da Cantareira sob céu com nuvens brancas"],
+    ["awards-foto-2","","assets/a441ab477e58.jpg","Mogi das Cruzes – SP",
+     "Campo verde, lago e pinheiros sob um céu de nuvens desenhadas.",
+     "Campo verde com lago, construções de telhado de palha e mata de pinheiros em Mogi das Cruzes, sob céu azul com nuvens"],
+    ["awards-foto-3","restaurante-das-aguas","assets/ca3f5471f781.jpg","Represa de Igaratá – SP",
+     "Lancha atracada no píer, com a represa espelhada e os morros verdes ao fundo.",
+     "Lancha branca atracada num píer flutuante na represa de Igaratá, com morros cobertos de mata ao fundo"],
+    ["awards-foto-4","recanto-das-cachoeiras","assets/b6df3c233fd5.jpg","Recanto das Cachoeiras · Brotas – SP",
+     "Lago, palmeiras e guarda-sóis verdes sob o céu azul de Brotas.",
+     "Lago com palmeiras altas, guarda-sóis verdes e gramado no Recanto das Cachoeiras, em Brotas, sob céu azul limpo"],
+    ["awards-foto-5","recanto-das-cachoeiras","assets/1d8562fd0cba.jpg","Recanto das Cachoeiras · Brotas – SP",
+     "A cachoeira despencando entre a mata, com a passarela de madeira ao lado.",
+     "Cachoeira alta caindo sobre as pedras entre a mata verde no Recanto das Cachoeiras, em Brotas"],
+    ["awards-foto-6","recanto-das-cachoeiras","assets/66abb1e51fec.jpg","Brotas – SP",
+     "Mirante de madeira debruçado sobre o vale verde sem fim.",
+     "Deck de madeira de um mirante em Brotas, com vista ampla para o vale verde e céu azul com nuvens"],
+    ["awards-foto-7","recanto-das-cachoeiras","assets/c948166c05c3.jpg","Brotas – SP",
+     "Vale verde em mosaico de campos e mata, visto do alto.",
+     "Vale verde de Brotas com campos, mata e serras ao fundo, visto de um ponto alto sob céu azul"],
+    ["awards-foto-8","recanto-das-cachoeiras","assets/b983329d53b4.jpg","Brotas – SP",
+     "Trilha de terra e grama cortando a mata, rumo ao horizonte.",
+     "Trilha de terra com faixa de grama no meio, ladeada por mata verde em Brotas"],
+    ["awards-foto-9","fazenda-areia-que-canta","assets/9879ea41b08d.jpg","Fazenda Areia que Canta · Brotas – SP",
+     "Nascente cristalina de areias claras, cercada pela mata.",
+     "Nascente de água cristalina com manchas claras de areia no fundo, cercada por mata e passarela de madeira na Fazenda Areia que Canta, em Brotas"],
+    ["awards-foto-10","fazenda-areia-que-canta","assets/87abd9876d07.jpg","Fazenda Areia que Canta · Brotas – SP",
+     "Balanço de madeira suspenso na mata, para desacelerar sem pressa.",
+     "Balanço de madeira suspenso por correntes entre árvores na Fazenda Areia que Canta, em Brotas"]
   ];
   var padraoPaisagens=["grande","larga","","","larga","alta","","","",""];
   var paisagensHtml=topPaisagens.map(function(item,i){
-    var d=porSlug(item[0]);
-    var foto=d.photos.filter(function(ph){return ph.src===item[1];})[0]||d.photos[0];
     var votou=awardsJaVotou(item[0]);
+    var legenda='<span class="moldura"><img class="elevador" src="'+esc(item[2])+'" alt="'+esc(item[5])+'" loading="lazy"></span>'+
+      '<span class="paisagem-legenda"><span class="paisagem-texto"><h3>'+esc(item[3])+'</h3>'+
+      '<p class="paisagem-desc">'+esc(item[4])+'</p></span>'+
+      (item[1]?'<span class="seta" aria-hidden="true">'+ICONES.seta+'</span>':"")+'</span>';
+    var corpo=item[1]
+      ? '<a class="paisagem-link" href="#/destino/'+esc(item[1])+'" '+
+        'aria-label="Conhecer destino: '+esc(item[3])+' — '+esc(item[4])+'">'+legenda+'</a>'
+      : '<div class="paisagem-link">'+legenda+'</div>';
     return '<article class="paisagem'+(padraoPaisagens[i]?" "+padraoPaisagens[i]:"")+(i===0?" award-lider":"")+'" '+
-      'data-award-slug="'+esc(item[0])+'" data-award-ordem="'+i+'" data-award-votos="0" data-award-nome="'+esc(item[2])+'">'+
-      '<a class="paisagem-link" href="#/destino/'+d.slug+'" '+
-      'aria-label="Conhecer destino: '+esc(item[2])+' — '+esc(item[3])+'">'+
-      '<span class="moldura"><img class="elevador" src="'+esc(foto.src)+'" alt="'+esc(foto.alt)+'" loading="lazy"></span>'+
-      '<span class="paisagem-legenda"><span class="paisagem-texto"><h3>'+esc(item[2])+'</h3>'+
-      '<p class="paisagem-desc">'+esc(item[3])+'</p></span>'+
-      '<span class="seta" aria-hidden="true">'+ICONES.seta+'</span></span></a>'+
+      'data-award-slug="'+esc(item[0])+'" data-award-ordem="'+i+'" data-award-votos="0" data-award-nome="'+esc(item[3])+'">'+
+      corpo+
       '<span class="numero'+(i<3?" podio-"+(i+1):"")+'" data-award-posicao aria-hidden="true">'+(i+1)+'º</span>'+
       '<button type="button" class="award-like'+(votou?" votado":"")+'" data-award-like '+
       'aria-pressed="'+(votou?"true":"false")+'"'+(votou?" disabled":"")+' '+
-      'aria-label="'+(votou?"Você já deu like em ":"Dar like em ")+esc(item[2])+'">'+
+      'aria-label="'+(votou?"Você já deu like em ":"Dar like em ")+esc(item[3])+'">'+
       ICONES.coracao+'<span class="award-conta" data-award-conta>0</span></button></article>';
   }).join("");
 
@@ -1432,7 +1447,7 @@ function vistaInicio(){
     '<div class="sec-head"><h2 class="awards-titulo"><span class="awards-trofeu" aria-hidden="true">'+ICONES.trofeu+'</span>'+
     '<span>Fuga Awards — As paisagens mais fotografadas pela Fuga</span></h2>'+
     '<p>Vote nas suas paisagens favoritas. Sem cadastro: é só tocar no coração. '+
-    'As fotos mais votadas sobem para o topo do ranking — e tocar numa foto abre o destino.</p></div>'+
+    'As fotos mais votadas sobem para o topo do ranking. Toque numa foto ligada a um destino para abrir a página dele.</p></div>'+
     '<div class="paisagens-grid" id="fuga-awards-grade">'+paisagensHtml+'</div>'+
     '<p class="awards-status" id="fuga-awards-status" role="status" aria-live="polite" hidden></p>'+
     '</div></section>'+
